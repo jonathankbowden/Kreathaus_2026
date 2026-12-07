@@ -1,0 +1,61 @@
+name: Deploy 2026/ to kreathaus.com
+
+# Uploads 2026/ (e.g. 2026/evolve.html → kreathaus.com/2026/evolve.html)
+# whenever it changes, or on demand from the Actions tab.
+# Uses the same FTP_USERNAME / FTP_PASSWORD repository secrets as deploy-explore.
+# Only files inside 2026/ are touched; nothing else on the server changes.
+
+on:
+  push:
+    branches: [main, claude/evolve-2026]
+    paths:
+      - '2026/**'
+      - '.github/workflows/deploy-2026.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-2026
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_HOST: ftp.kreathaus.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out where public_html is on this FTP account
+        id: probe
+        env:
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set +e
+          listing=$(curl -sS --ssl-reqd -k --ftp-pasv --list-only --user "$U:$P" "ftp://$FTP_HOST/" 2>/tmp/err)
+          rc=$?
+          set -e
+          if [ $rc -eq 0 ] && echo "$listing" | grep -qx 'public_html'; then
+            dir='public_html/2026/'
+          else
+            dir='2026/'
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "Uploading into FTP root → $dir"
+
+      - name: Upload 2026/ over explicit FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ env.FTP_HOST }}
+          port: 21
+          protocol: ftps
+          security: loose
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./2026/
+          server-dir: ${{ steps.probe.outputs.dir }}
+          state-name: .ftp-deploy-2026-state.json
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
