@@ -811,7 +811,7 @@ Ensuite shower &amp; soaking tub</small></div>
     <aside class="right"><div class="sticky">
       <div class="book">
         <div class="tot">$6,409 total</div>
-        <p class="sub">7 nights · Mar 20–27 · all fees in</p>
+        <p class="sub">7 nights · Mar 20–27 · all fees included</p>
         <div class="dg"><div><small>CHECK-IN</small><span>Fri, Mar 20</span></div><div><small>CHECK-OUT</small><span>Fri, Mar 27</span></div><div><small>GUESTS</small><span>5 adults, 6 kids</span></div></div>
         <button class="reserve">Reserve</button>
         <p class="same">✓ $47 less than the $6,456 on Instinct Ai.<br>10% due today. Refundable till Feb 18.</p>
@@ -1077,7 +1077,7 @@ const month=m=>{const y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1).g
  return h+'</div></div>'};
 const render=()=>{mg.innerHTML=month(view)+month(new Date(view.getFullYear(),view.getMonth()+1,1));
  const t=document.getElementById('calTitle'),sb=document.getElementById('calSub');
- if(sel.s&&sel.e){const st=stay(sel.s,sel.e);t.textContent=`${money0(st.tot)} for ${st.n} nights`;sb.innerHTML=`${fmtD(sel.s)} – ${fmtD(sel.e)} · all fees in · <span class="gk">green</span> = lowest nightly price`;apply.disabled=false;apply.textContent=`Apply · ${money0(st.tot)}`;
+ if(sel.s&&sel.e){const st=stay(sel.s,sel.e);t.textContent=`${money0(st.tot)} for ${st.n} nights`;sb.innerHTML=`${fmtD(sel.s)} – ${fmtD(sel.e)} · all fees included · <span class="gk">green</span> = lowest nightly price`;apply.disabled=false;apply.textContent=`Apply · ${money0(st.tot)}`;
   if(flex){let best=null,lo=Infinity,hi=0;for(let k=-flex;k<=flex;k++){const a=addD(sel.s,k),b=addD(sel.e,k),x=stay(a,b);if(!x.ok)continue;lo=Math.min(lo,x.tot);hi=Math.max(hi,x.tot);if(k&&(!best||x.tot<best.x.tot))best={k,a,b,x}}
    tip.innerHTML=BULB+(best&&best.x.tot<st.tot?`<span><button id="shift">Arrive ${fmtD(best.a)}</button> and save ${money0(st.tot-best.x.tot)} on the same ${st.n} nights.</span>`:`<span>Your dates are already the best price within ±${flex} day${flex>1?'s':''}.</span>`);
    const sh=document.getElementById('shift');if(sh)sh.onclick=()=>{sel={s:best.a,e:best.b};render()}}
@@ -1100,10 +1100,10 @@ const openCal=()=>{sel={s:cur[0],e:cur[1]};view=new Date(cur[0].getFullYear(),cu
 dgEl.addEventListener('click',openCal);dgEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCal()}});
 const updateCard=()=>{const [s,e]=cur,st=stay(s,e),rows=document.querySelectorAll('.book .row'),dgs=document.querySelectorAll('.dg span');
  document.querySelector('.book .tot').textContent=`${money0(st.tot)} total`;
- document.querySelector('.book .sub').textContent=`${st.n} nights · ${rng(s,e)} · all fees in`;
+ document.querySelector('.book .sub').textContent=`${st.n} nights · ${rng(s,e)} · all fees included`;
  dgs[0].textContent=fmtD(s);dgs[1].textContent=fmtD(e);
  const gr=Math.round(st.sum/0.9*100)/100;rows[0].children[0].textContent=`${st.n} nights`;rows[0].children[1].textContent=money(gr);rows[1].children[1].textContent='−'+money(gr-st.sum);rows[3].children[1].textContent=money(st.svc);rows[4].children[1].textContent=money(st.tot);rows[5].children[1].textContent=money(st.due);
- const isO=same(s,ORIG[0])&&same(e,ORIG[1]);document.getElementById('rfd').textContent=fmtS(addD(s,-30));document.querySelector('.book .same').innerHTML=(isO?'✓ $47 less than the $6,456 on Instinct Ai.':'✓ Updated for your new dates, all fees in.')+`<br>10% due today. Refundable till ${fmtS(addD(s,-30))}.`;
+ const isO=same(s,ORIG[0])&&same(e,ORIG[1]);document.getElementById('rfd').textContent=fmtS(addD(s,-30));document.querySelector('.book .same').innerHTML=(isO?'✓ $47 less than the $6,456 on Instinct Ai.':'✓ Updated for your new dates, all fees included.')+`<br>10% due today. Refundable till ${fmtS(addD(s,-30))}.`;
  const ss=document.querySelectorAll('.search span');if(ss[1])ss[1].textContent=rng(s,e).replace('–',' – ');
  document.getElementById('mbTot').textContent=`${money0(st.tot)} total`;document.getElementById('mbDt').textContent=`${rng(s,e)} · 11 guests`};
 document.getElementById('mbDates').onclick=()=>openCal();
